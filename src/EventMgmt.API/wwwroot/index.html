@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XYZ Events Pvt Ltd — Enterprise Event Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --primary: #4f46e5; --primary-dark: #3730a3; --bg-light: #f1f5f9; --sidebar-bg: #0f172a; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: #1e293b; margin: 0; }
+    .auth-wrapper { min-height: 100vh; display: flex; background: #fff; }
+    .auth-banner { flex: 1.1; background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #4f46e5 100%); color: #fff; padding: 4rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .auth-form-side { flex: 0.9; display: flex; align-items: center; justify-content: center; padding: 2rem; background: #f8fafc; }
+    .auth-card { width: 100%; max-width: 430px; background: #fff; border-radius: 16px; padding: 2.2rem; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); }
+    .feature-pill { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+    .app-layout { display: flex; min-height: 100vh; }
+    .sidebar { width: 260px; background: var(--sidebar-bg); color: #cbd5e1; display: flex; flex-direction: column; padding: 1.5rem 1rem; position: fixed; height: 100vh; z-index: 100; }
+    .sidebar-brand { font-size: 1.25rem; font-weight: 700; color: #fff; padding: 0.5rem 0.75rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 1.2rem; display: flex; align-items: center; gap: 10px; }
+    .nav-sidebar-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0.75rem 1rem; border: none; background: transparent; color: #94a3b8; font-weight: 500; border-radius: 10px; text-align: left; margin-bottom: 0.35rem; transition: all 0.2s; }
+    .nav-sidebar-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .nav-sidebar-btn.active { background: linear-gradient(90deg, var(--primary) 0%, #6366f1 100%); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35); }
+    .main-content { margin-left: 260px; flex: 1; padding: 1.75rem 2.25rem; }
+    .topbar { background: #fff; border-radius: 14px; padding: 1rem 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.03); margin-bottom: 1.75rem; display: flex; justify-content: space-between; align-items: center; }
+    .stat-card { background: #fff; border-radius: 14px; padding: 1.25rem 1.5rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+    .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .event-card { background: #fff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; transition: transform 0.2s, box-shadow 0.2s; height: 100%; display: flex; flex-direction: column; }
+    .event-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08); }
+    .event-banner-strip { height: 8px; background: linear-gradient(90deg, #4f46e5, #0ea5e9); }
+    .table-card { background: #fff; border-radius: 16px; padding: 1.5rem; border: 1px solid #e2e8f0; }
+    .btn-primary { background-color: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background-color: var(--primary-dark); border-color: var(--primary-dark); }
+    .toast-container-custom { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 320px; }
+    .ticket-box { border: 2px dashed #4f46e5; border-radius: 16px; background: #f8fafc; padding: 1.5rem; text-align: center; }
+    @media (max-width: 992px) { .auth-banner { display: none; } .sidebar { width: 100%; height: auto; position: relative; } .main-content { margin-left: 0; } .app-layout { flex-direction: column; } }
+  </style>
+</head>
+<body>
+
+<div id="alertBox" class="toast-container-custom"></div>
+
+<!-- ==================== 1. SPLIT AUTH SECTION ==================== -->
+<div id="authSection" class="auth-wrapper">
+  <div class="auth-banner">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-4">
+        <span class="badge bg-info text-dark px-3 py-2 rounded-pill fw-semibold">XYZ EVENTS PVT LTD</span>
+      </div>
+      <h1 class="display-5 fw-bold mb-3">Enterprise Event & Seat Management Portal</h1>
+      <p class="lead text-light opacity-75 mb-5">
+        Streamline workshops, hackathons, and corporate conferences with real-time seat tracking, QR digital passes, and automated waitlists.
+      </p>
+      <div class="feature-pill">
+        <div class="fw-semibold mb-1"><i class="bi bi-qr-code-scan text-info me-2"></i>Instant Digital QR Entry Passes</div>
+        <small class="text-light opacity-75">Generate scannable entry tickets immediately upon seat confirmation.</small>
+      </div>
+      <div class="feature-pill">
+        <div class="fw-semibold mb-1"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Real-Time Capacity & Auto-Waitlist</div>
+        <small class="text-light opacity-75">Automatic waitlist promotion and live CSV roster exports for organisers.</small>
+      </div>
+    </div>
+    <div class="small opacity-50">© 2026 XYZ Events Pvt Ltd • Powered by ASP.NET Core 10 & Azure</div>
+  </div>
+
+  <div class="auth-form-side">
+    <div class="auth-card">
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-2" style="width:52px;height:52px;font-size:1.5rem;">
+          <i class="bi bi-calendar2-check-fill"></i>
+        </div>
+        <h4 class="fw-bold mb-1">Welcome Back</h4>
+        <p class="text-muted small">Sign in to access your event workspace</p>
+      </div>
+
+      <ul class="nav nav-pills nav-fill bg-light p-1 rounded-3 mb-4" id="authTabs">
+        <li class="nav-item"><button class="nav-link active rounded-3 fw-semibold" onclick="toggleAuth('login', this)">Sign In</button></li>
+        <li class="nav-item"><button class="nav-link rounded-3 fw-semibold" onclick="toggleAuth('register', this)">Create Account</button></li>
+      </ul>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email Address</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-envelope text-muted"></i></span>
+            <input type="email" id="loginEmail" class="form-control" required placeholder="admin@xyzevents.com">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Password</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-key text-muted"></i></span>
+            <input type="password" id="loginPassword" class="form-control" required placeholder="Admin@123">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3 mb-3">
+          Sign In to Portal <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+        <div class="text-center">
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="fillDemoAdmin()">
+            <i class="bi bi-magic me-1"></i> Fill Demo SuperAdmin Credentials
+          </button>
+        </div>
+      </form>
+
+      <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Full Name</label>
+          <input type="text" id="regName" class="form-control" required placeholder="Rashi Sharma">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Email Address</label>
+          <input type="email" id="regEmail" class="form-control" required placeholder="rashi@example.com">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Password</label>
+          <input type="password" id="regPassword" class="form-control" required placeholder="Min 6 chars (e.g. Pass@123)">
+        </div>
+        <button type="submit" class="btn btn-success w-100 py-2 fw-semibold rounded-3">
+          Register Account <i class="bi bi-person-plus ms-1"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. ENTERPRISE DASHBOARD SECTION ==================== -->
+<div id="dashboardSection" class="app-layout" style="display:none;">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="bg-primary rounded-3 d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+        <i class="bi bi-calendar-event text-white"></i>
+      </div>
+      <span>XYZ Events</span>
+    </div>
+
+    <div class="small text-uppercase text-secondary fw-semibold px-3 mb-2" style="font-size:0.72rem;letter-spacing:0.8px;">Main Menu</div>
+    <button class="nav-sidebar-btn active" id="nav-browseTab" onclick="showTab('browseTab', this)">
+      <i class="bi bi-grid-1x2-fill"></i> Browse Events
+    </button>
+    <button class="nav-sidebar-btn" id="nav-myBookingsTab" onclick="showTab('myBookingsTab', this)">
+      <i class="bi bi-ticket-perforated-fill"></i> My Bookings & Passes
+    </button>
+
+    <div id="organiserMenuLabel" class="small text-uppercase text-secondary fw-semibold px-3 mt-4 mb-2" style="display:none;font-size:0.72rem;letter-spacing:0.8px;">Management</div>
+    <button class="nav-sidebar-btn" id="organiserTabBtn" style="display:none;" onclick="showTab('manageEventsTab', this)">
+      <i class="bi bi-plus-square-fill"></i> Manage Events
+    </button>
+    <button class="nav-sidebar-btn" id="reportsTabBtn" style="display:none;" onclick="showTab('reportsTab', this)">
+      <i class="bi bi-bar-chart-line-fill"></i> Reports & CSV Export
+    </button>
+    <button class="nav-sidebar-btn" id="adminTabBtn" style="display:none;" onclick="showTab('adminTab', this)">
+      <i class="bi bi-people-fill"></i> User Roles (Admin)
+    </button>
+
+    <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+      <button class="nav-sidebar-btn text-danger" onclick="logout()">
+        <i class="bi bi-box-arrow-left"></i> Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div>
+        <h5 class="fw-bold mb-0" id="pageTitle">Explore Upcoming Events</h5>
+        <small class="text-muted" id="pageSubtitle">Discover, book seats, and download QR entry passes</small>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="text-end">
+          <div class="fw-semibold small" id="navUserName">User</div>
+          <span class="badge bg-primary bg-opacity-10 text-primary" id="navUserRole">Role</span>
+        </div>
+        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:42px;height:42px;" id="userAvatarInitials">
+          XY
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small fw-medium">Published Events</div>
+            <h3 class="fw-bold mb-0 mt-1" id="statPublishedCount">0</h3>
+          </div>
+          <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-calendar-check"></i></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small fw-medium">Total Seats Available</div>
+            <h3 class="fw-bold mb-0 mt-1 text-success" id="statSeatsCount">0</h3>
+          </div>
+          <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-person-check"></i></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card d-flex align-items-center justify-content-between">
+          <div>
+            <div class="text-muted small fw-medium">My Active Passes</div>
+            <h3 class="fw-bold mb-0 mt-1 text-info" id="statMyBookingsCount">0</h3>
+          </div>
+          <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-qr-code"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. BROWSE EVENTS TAB -->
+    <div id="browseTab" class="tab-pane">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex gap-2 flex-wrap">
+          <div class="input-group" style="max-width: 300px;">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" id="searchInput" class="form-control border-start-0" placeholder="Search title or venue..." oninput="filterRenderedEvents()">
+          </div>
+          <select id="sortSelect" class="form-select w-auto" onchange="filterRenderedEvents()">
+            <option value="date">Sort: Earliest Date</option>
+            <option value="seats">Sort: Most Seats Left</option>
+          </select>
+        </div>
+        <select id="categoryFilter" class="form-select w-auto shadow-sm" onchange="loadPublishedEvents()">
+          <option value="">All Categories</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Webinar">Webinar</option>
+          <option value="Hackathon">Hackathon</option>
+          <option value="Conference">Conference</option>
+        </select>
+      </div>
+      <div class="row g-4" id="eventsGrid"></div>
+    </div>
+
+    <!-- 2. MY BOOKINGS TAB -->
+    <div id="myBookingsTab" class="tab-pane" style="display:none;">
+      <div class="table-card">
+        <h5 class="fw-bold mb-3"><i class="bi bi-ticket-perforated text-primary me-2"></i>My Ticket & Digital Entry Passes</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Event Title</th><th>Venue</th><th>Event Date</th><th>Status</th><th>E-Ticket & Action</th></tr>
+            </thead>
+            <tbody id="myBookingsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. MANAGE EVENTS TAB -->
+    <div id="manageEventsTab" class="tab-pane" style="display:none;">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="table-card">
+            <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i>Create Event</h5>
+            <div id="createEventForm">
+              <label class="small fw-semibold mb-1">Event Title *</label>
+              <input type="text" id="evTitle" class="form-control mb-2" placeholder="e.g. AI & Cloud Bootcamp">
+              <label class="small fw-semibold mb-1">Description</label>
+              <textarea id="evDesc" class="form-control mb-2" placeholder="Brief agenda & details..." rows="2"></textarea>
+              <label class="small fw-semibold mb-1">Category</label>
+              <select id="evCategory" class="form-select mb-2">
+                <option value="Workshop">Workshop</option>
+                <option value="Webinar">Webinar</option>
+                <option value="Hackathon">Hackathon</option>
+                <option value="Conference">Conference</option>
+              </select>
+              <label class="small fw-semibold mb-1">Venue / Online Link *</label>
+              <input type="text" id="evVenue" class="form-control mb-2" placeholder="Auditorium / MS Teams">
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="small text-muted">Start Time</label>
+                  <input type="datetime-local" id="evStart" class="form-control form-control-sm" value="2026-12-10T10:00">
+                </div>
+                <div class="col-6">
+                  <label class="small text-muted">End Time</label>
+                  <input type="datetime-local" id="evEnd" class="form-control form-control-sm" value="2026-12-10T16:00">
+                </div>
+              </div>
+              <label class="small fw-semibold mb-1">Total Seat Capacity</label>
+              <input type="number" id="evCapacity" class="form-control mb-3" value="50" min="1">
+              <div class="d-flex gap-2">
+                <button type="button" onclick="createEvent(false)" class="btn btn-primary flex-grow-1 fw-semibold py-2">
+                  <i class="bi bi-rocket-takeoff me-1"></i> Publish Now
+                </button>
+                <button type="button" onclick="createEvent(true)" class="btn btn-outline-secondary fw-semibold py-2">
+                  Save Draft
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="table-card">
+            <h5 class="fw-bold mb-3"><i class="bi bi-kanban text-primary me-2"></i>All Managed Events</h5>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr><th>Title</th><th>Category</th><th>Seats Left</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="manageEventsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. REPORTS & ANALYTICS TAB -->
+    <div id="reportsTab" class="tab-pane" style="display:none;">
+      <div class="row g-3 mb-4" id="kpiCards"></div>
+      <div class="table-card">
+        <h5 class="fw-bold mb-3"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Event Seat Occupancy Report</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Event</th><th>Category</th><th>Capacity</th><th>Booked</th><th>Occupancy</th><th>Participants</th></tr>
+            </thead>
+            <tbody id="reportEventsBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="table-card mt-4" id="participantListCard" style="display:none;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold mb-0" id="participantListTitle">Registered Participants</h6>
+          <button class="btn btn-sm btn-success rounded-pill px-3" onclick="exportParticipantsCSV()">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i> Download CSV Roster
+          </button>
+        </div>
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Booked On</th><th>Status</th></tr></thead>
+          <tbody id="participantListBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 5. ADMIN USER ROLES TAB -->
+    <div id="adminTab" class="tab-pane" style="display:none;">
+      <div class="table-card">
+        <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i>Platform Users & Role Assignment</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Full Name</th><th>Email</th><th>Current Role</th><th>Assign New Role</th></tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- QR E-Ticket Pass Modal -->
+<div class="modal fade" id="ticketModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold"><i class="bi bi-qr-code-scan text-primary me-2"></i>Official Event Entry Pass</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="ticket-box" id="printableTicket">
+          <span class="badge bg-primary mb-2">XYZ EVENTS PVT LTD</span>
+          <h5 class="fw-bold mb-1" id="tkEventTitle">Event Name</h5>
+          <p class="text-muted small mb-3" id="tkVenue">Venue</p>
+          <img id="tkQrImg" src="" alt="QR Code" class="img-fluid rounded-3 border p-2 bg-white mb-3" style="width:170px;height:170px;">
+          <div class="small fw-semibold" id="tkHolder">Attendee Name</div>
+          <div class="small text-muted mb-2" id="tkDate">Date</div>
+          <span class="badge bg-success rounded-pill px-3 py-1" id="tkStatus">CONFIRMED</span>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary rounded-pill px-4" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print Pass</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Event Details Modal -->
+<div class="modal fade" id="detailsModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="dtTitle">Event Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <span class="badge bg-primary mb-2" id="dtCategory">Category</span>
+        <p class="text-muted" id="dtDesc">Description</p>
+        <hr>
+        <p class="mb-1 small"><strong><i class="bi bi-geo-alt text-primary me-1"></i> Venue:</strong> <span id="dtVenue"></span></p>
+        <p class="mb-1 small"><strong><i class="bi bi-calendar-event text-primary me-1"></i> Starts:</strong> <span id="dtStart"></span></p>
+        <p class="mb-1 small"><strong><i class="bi bi-calendar-check text-primary me-1"></i> Ends:</strong> <span id="dtEnd"></span></p>
+        <p class="mb-0 small"><strong><i class="bi bi-person-badge text-primary me-1"></i> Organiser:</strong> <span id="dtOrganiser"></span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Event Modal -->
+<div class="modal fade" id="editEventModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-primary me-2"></i>Edit Event Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editEvId">
+        <label class="small fw-semibold mb-1">Title</label>
+        <input type="text" id="editEvTitle" class="form-control mb-2">
+        <label class="small fw-semibold mb-1">Description</label>
+        <textarea id="editEvDesc" class="form-control mb-2" rows="2"></textarea>
+        <label class="small fw-semibold mb-1">Category</label>
+        <select id="editEvCategory" class="form-select mb-2">
+          <option value="Workshop">Workshop</option>
+          <option value="Webinar">Webinar</option>
+          <option value="Hackathon">Hackathon</option>
+          <option value="Conference">Conference</option>
+        </select>
+        <label class="small fw-semibold mb-1">Venue</label>
+        <input type="text" id="editEvVenue" class="form-control mb-2">
+        <div class="row g-2 mb-2">
+          <div class="col-6"><label class="small text-muted">Start</label><input type="datetime-local" id="editEvStart" class="form-control form-control-sm"></div>
+          <div class="col-6"><label class="small text-muted">End</label><input type="datetime-local" id="editEvEnd" class="form-control form-control-sm"></div>
+        </div>
+        <label class="small fw-semibold mb-1">Total Capacity</label>
+        <input type="number" id="editEvCapacity" class="form-control">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="submitEditEvent()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API = '/api';
+  let cachedEvents = [];
+  let managedEventsCache = [];
+  let currentRoster = [];
+  let currentRosterTitle = '';
+
+  function showAlert(msg, type = 'success') {
+    const icon = type === 'success' ? 'bi-check-circle-fill' : type === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill';
+    document.getElementById('alertBox').innerHTML = `
+      <div class="alert alert-${type} shadow-lg border-0 d-flex align-items-center justify-content-between rounded-3">
+        <div><i class="bi ${icon} me-2"></i>${msg}</div>
+        <button type="button" class="btn-close ms-3" data-bs-dismiss="alert"></button>
+      </div>`;
+    setTimeout(() => { const box = document.getElementById('alertBox'); if (box) box.innerHTML = ''; }, 4500);
+  }
+
+  function getHeaders() {
+    return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') };
+  }
+
+  function fillDemoAdmin() {
+    document.getElementById('loginEmail').value = 'admin@xyzevents.com';
+    document.getElementById('loginPassword').value = 'Admin@123';
+  }
+
+  function toggleAuth(mode, btn) {
+    document.querySelectorAll('#authTabs .nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = mode === 'register' ? 'block' : 'none';
+  }
+
+  async function handleRegister(e) {
+    e.preventDefault();
+    const res = await fetch(`${API}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        password: document.getElementById('regPassword').value
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showAlert(data.message || 'Account created! Please sign in.');
+      document.querySelector('#authTabs button').click();
+    } else {
+      showAlert(data.message || JSON.stringify(data), 'danger');
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const res = await fetch(`${API}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      localStorage.setItem('token', data.token);
+      localStorage.setItem('role', data.role);
+      localStorage.setItem('fullName', data.fullName);
+      initApp();
+    } else {
+      showAlert(data.message || 'Invalid credentials', 'danger');
+    }
+  }
+
+  function logout() { localStorage.clear(); location.reload(); }
+
+  function initApp() {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
+    const role = localStorage.getItem('role');
+    const fullName = localStorage.getItem('fullName') || 'User';
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('dashboardSection').style.display = 'flex';
+    document.getElementById('navUserName').innerText = fullName;
+    document.getElementById('navUserRole').innerText = role;
+    document.getElementById('userAvatarInitials').innerText = fullName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+
+    if (role === 'EventOrganiser' || role === 'SuperAdmin') {
+      document.getElementById('organiserMenuLabel').style.display = 'block';
+      document.getElementById('organiserTabBtn').style.display = 'flex';
+      document.getElementById('reportsTabBtn').style.display = 'flex';
+    }
+    if (role === 'SuperAdmin') {
+      document.getElementById('adminTabBtn').style.display = 'flex';
+    }
+    loadPublishedEvents();
+    updateBookingStat();
+  }
+
+  const pageMeta = {
+    browseTab: ['Explore Upcoming Events', 'Discover published workshops, hackathons, and reserve your seat'],
+    myBookingsTab: ['My Tickets & QR Entry Passes', 'Download digital passes, check waitlist status, or cancel bookings'],
+    manageEventsTab: ['Event Management Studio', 'Create, edit, publish, and manage event capacities'],
+    reportsTab: ['Analytics & CSV Roster Export', 'Real-time seat utilization and participant exports'],
+    adminTab: ['User & Role Administration', 'Control platform permissions across SuperAdmins, Organisers, and Participants']
+  };
+
+  function showTab(tabId, btn) {
+    document.querySelectorAll('.tab-pane').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.nav-sidebar-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).style.display = 'block';
+    if (btn) btn.classList.add('active');
+
+    if (pageMeta[tabId]) {
+      document.getElementById('pageTitle').innerText = pageMeta[tabId][0];
+      document.getElementById('pageSubtitle').innerText = pageMeta[tabId][1];
+    }
+
+    if (tabId === 'browseTab') loadPublishedEvents();
+    if (tabId === 'myBookingsTab') loadMyBookings();
+    if (tabId === 'manageEventsTab') loadManageEvents();
+    if (tabId === 'reportsTab') loadReports();
+    if (tabId === 'adminTab') loadAdminUsers();
+  }
+
+  async function updateBookingStat() {
+    try {
+      const res = await fetch(`${API}/bookings/my`, { headers: getHeaders() });
+      if (res.ok) {
+        const list = await res.json();
+        document.getElementById('statMyBookingsCount').innerText = list.filter(b => b.status !== 'Cancelled').length;
+      }
+    } catch {}
+  }
+
+  async function loadPublishedEvents() {
+    const cat = document.getElementById('categoryFilter').value;
+    const res = await fetch(`${API}/events?category=${cat}`);
+    cachedEvents = await res.json();
+
+    document.getElementById('statPublishedCount').innerText = cachedEvents.length;
+    document.getElementById('statSeatsCount').innerText = cachedEvents.reduce((sum, e) => sum + e.availableSeats, 0);
+    filterRenderedEvents();
+  }
+
+  function filterRenderedEvents() {
+    const term = document.getElementById('searchInput').value.toLowerCase();
+    const sortBy = document.getElementById('sortSelect').value;
+    let filtered = cachedEvents.filter(e =>
+      e.title.toLowerCase().includes(term) || e.venue.toLowerCase().includes(term)
+    );
+    if (sortBy === 'seats') filtered.sort((a, b) => b.availableSeats - a.availableSeats);
+    renderEventsGrid(filtered);
+  }
+
+  function getCountdownBadge(startDate) {
+    const diff = new Date(startDate) - new Date();
+    if (diff <= 0) return '<span class="badge bg-success bg-opacity-10 text-success">Live / Ongoing</span>';
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hrs = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    return `<span class="badge bg-warning bg-opacity-10 text-dark"><i class="bi bi-hourglass-split me-1"></i>In ${days}d ${hrs}h</span>`;
+  }
+
+  function renderEventsGrid(events) {
+    const grid = document.getElementById('eventsGrid');
+    if (events.length === 0) {
+      grid.innerHTML = `<div class="col-12"><div class="table-card text-center py-5 text-muted"><i class="bi bi-calendar-x fs-1 d-block mb-2"></i>No matching published events found.</div></div>`;
+      return;
+    }
+
+    grid.innerHTML = events.map(ev => {
+      const isFull = ev.availableSeats <= 0;
+      const booked = ev.totalCapacity - ev.availableSeats;
+      const pct = Math.min(100, Math.round((booked / ev.totalCapacity) * 100));
+      const badgeColor = ev.category === 'Hackathon' ? 'bg-danger' : ev.category === 'Conference' ? 'bg-success' : 'bg-primary';
+
+      return `
+        <div class="col-md-6 col-xl-4">
+          <div class="event-card">
+            <div class="event-banner-strip"></div>
+            <div class="p-4 d-flex flex-column justify-content-between flex-grow-1">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge ${badgeColor} bg-opacity-10 text-${badgeColor.replace('bg-','')} px-3 py-1 rounded-pill fw-semibold">${ev.category}</span>
+                  ${getCountdownBadge(ev.startDate)}
+                </div>
+                <h5 class="fw-bold mb-2">${ev.title}</h5>
+                <p class="text-muted small mb-3">${ev.description || 'Join this exclusive enterprise session.'}</p>
+
+                <div class="small text-secondary mb-1"><i class="bi bi-geo-alt-fill text-primary me-2"></i>${ev.venue}</div>
+                <div class="small text-secondary mb-3"><i class="bi bi-clock-fill text-primary me-2"></i>${new Date(ev.startDate).toLocaleString()}</div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between small fw-semibold mb-1">
+                    <span>Seat Availability</span>
+                    <span class="${isFull ? 'text-danger' : 'text-success'}">${ev.availableSeats} / ${ev.totalCapacity} left</span>
+                  </div>
+                  <div class="progress" style="height: 7px;">
+                    <div class="progress-bar ${isFull ? 'bg-danger' : 'bg-primary'}" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex gap-2 mt-2">
+                <button class="btn btn-outline-secondary rounded-3 px-3" onclick="openDetailsModal(${ev.id})" title="Event Details">
+                  <i class="bi bi-info-circle"></i>
+                </button>
+                <button class="btn ${isFull ? 'btn-warning' : 'btn-primary'} flex-grow-1 fw-semibold py-2 rounded-3" onclick="bookEvent(${ev.id})">
+                  <i class="bi ${isFull ? 'bi-hourglass-split' : 'bi-check2-circle'} me-1"></i>
+                  ${isFull ? 'Join Waitlist' : 'Reserve Seat'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function openDetailsModal(id) {
+    const ev = cachedEvents.find(e => e.id === id);
+    if (!ev) return;
+    document.getElementById('dtTitle').innerText = ev.title;
+    document.getElementById('dtCategory').innerText = ev.category;
+    document.getElementById('dtDesc').innerText = ev.description || 'No description provided.';
+    document.getElementById('dtVenue').innerText = ev.venue;
+    document.getElementById('dtStart').innerText = new Date(ev.startDate).toLocaleString();
+    document.getElementById('dtEnd').innerText = new Date(ev.endDate).toLocaleString();
+    document.getElementById('dtOrganiser').innerText = ev.organiserName || 'XYZ Events';
+    new bootstrap.Modal(document.getElementById('detailsModal')).show();
+  }
+
+  async function bookEvent(eventId) {
+    try {
+      const res = await fetch(`${API}/bookings/${eventId}`, { method: 'POST', headers: getHeaders() });
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : {};
+      if (res.ok) {
+        showAlert(data.message || 'Seat booked and confirmed!', 'success');
+        loadPublishedEvents();
+        updateBookingStat();
+      } else {
+        showAlert(data.message || `Error (${res.status})`, 'danger');
+      }
+    } catch (err) {
+      showAlert('Network error: ' + err.message, 'danger');
+    }
+  }
+
+  async function loadMyBookings() {
+    const res = await fetch(`${API}/bookings/my`, { headers: getHeaders() });
+    const list = await res.json();
+    const tbody = document.getElementById('myBookingsBody');
+    tbody.innerHTML = list.length === 0
+      ? '<tr><td colspan="5" class="text-center text-muted py-4">No bookings yet. Explore events to book your first seat!</td></tr>'
+      : list.map(b => `
+        <tr>
+          <td class="fw-semibold">${b.eventTitle}</td>
+          <td><i class="bi bi-geo-alt text-muted me-1"></i>${b.venue}</td>
+          <td>${new Date(b.startDate).toLocaleDateString()}</td>
+          <td><span class="badge rounded-pill bg-${b.status === 'Confirmed' ? 'success' : b.status === 'Waitlisted' ? 'warning text-dark' : 'secondary'}">${b.status}</span></td>
+          <td>
+            ${b.status === 'Confirmed' ? `<button class="btn btn-sm btn-primary rounded-pill px-3 me-1" onclick='openTicketPass(${JSON.stringify(b)})'><i class="bi bi-qr-code me-1"></i>QR Pass</button>` : ''}
+            ${b.status !== 'Cancelled' ? `<button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="cancelBooking(${b.id})">Cancel</button>` : '<span class="text-muted small">Cancelled</span>'}
+          </td>
+        </tr>`).join('');
+  }
+
+  function openTicketPass(booking) {
+    const holder = localStorage.getItem('fullName') || 'Attendee';
+    const qrPayload = encodeURIComponent(`XYZ-PASS|Booking:${booking.id}|Event:${booking.eventTitle}|Attendee:${holder}|Status:${booking.status}`);
+    document.getElementById('tkEventTitle').innerText = booking.eventTitle;
+    document.getElementById('tkVenue').innerText = booking.venue;
+    document.getElementById('tkHolder').innerText = `Attendee: ${holder}`;
+    document.getElementById('tkDate').innerText = `Event Date: ${new Date(booking.startDate).toLocaleString()}`;
+    document.getElementById('tkStatus').innerText = `PASS #${booking.id} • ${booking.status.toUpperCase()}`;
+    document.getElementById('tkQrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrPayload}`;
+    new bootstrap.Modal(document.getElementById('ticketModal')).show();
+  }
+
+  async function cancelBooking(id) {
+    const res = await fetch(`${API}/bookings/${id}/cancel`, { method: 'PUT', headers: getHeaders() });
+    const data = await res.json();
+    showAlert(data.message, res.ok ? 'info' : 'danger');
+    loadMyBookings();
+    updateBookingStat();
+  }
+
+  async function createEvent(isDraft = false) {
+    const title = document.getElementById('evTitle').value.trim();
+    const venue = document.getElementById('evVenue').value.trim();
+    if (!title || !venue) {
+      showAlert('Please enter both Event Title and Venue.', 'warning');
+      return;
+    }
+
+    const payload = {
+      title,
+      description: document.getElementById('evDesc').value.trim(),
+      category: document.getElementById('evCategory').value,
+      venue,
+      startDate: document.getElementById('evStart').value || '2026-12-10T10:00',
+      endDate: document.getElementById('evEnd').value || '2026-12-10T16:00',
+      totalCapacity: parseInt(document.getElementById('evCapacity').value) || 50,
+      isDraft
+    };
+
+    const res = await fetch(`${API}/events`, { method: 'POST', headers: getHeaders(), body: JSON.stringify(payload) });
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : {};
+    if (res.ok) {
+      showAlert(data.message, 'success');
+      document.getElementById('evTitle').value = '';
+      document.getElementById('evDesc').value = '';
+      document.getElementById('evVenue').value = '';
+      loadManageEvents();
+      loadPublishedEvents();
+    } else {
+      showAlert(`Failed (${res.status}): ${data.message || text}`, 'danger');
+    }
+  }
+
+  async function loadManageEvents() {
+    const res = await fetch(`${API}/events/manage`, { headers: getHeaders() });
+    managedEventsCache = await res.json();
+    document.getElementById('manageEventsBody').innerHTML = managedEventsCache.map(ev => `
+      <tr>
+        <td class="fw-semibold">${ev.title}</td>
+        <td><span class="badge bg-light text-dark border">${ev.category}</span></td>
+        <td>${ev.availableSeats} / ${ev.totalCapacity}</td>
+        <td><span class="badge bg-${ev.status === 'Published' ? 'success' : 'secondary'}">${ev.status}</span></td>
+        <td>
+          ${ev.status === 'Draft' ? `<button class="btn btn-sm btn-success me-1" onclick="publishEvent(${ev.id})">Publish</button>` : ''}
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditEventModal(${ev.id})"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteEvent(${ev.id})"><i class="bi bi-trash"></i></button>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openEditEventModal(id) {
+    const ev = managedEventsCache.find(e => e.id === id);
+    if (!ev) return;
+    document.getElementById('editEvId').value = ev.id;
+    document.getElementById('editEvTitle').value = ev.title;
+    document.getElementById('editEvDesc').value = ev.description;
+    document.getElementById('editEvCategory').value = ev.category;
+    document.getElementById('editEvVenue').value = ev.venue;
+    document.getElementById('editEvStart').value = ev.startDate.substring(0, 16);
+    document.getElementById('editEvEnd').value = ev.endDate.substring(0, 16);
+    document.getElementById('editEvCapacity').value = ev.totalCapacity;
+    new bootstrap.Modal(document.getElementById('editEventModal')).show();
+  }
+
+  async function submitEditEvent() {
+    const id = document.getElementById('editEvId').value;
+    const payload = {
+      title: document.getElementById('editEvTitle').value.trim(),
+      description: document.getElementById('editEvDesc').value.trim(),
+      category: document.getElementById('editEvCategory').value,
+      venue: document.getElementById('editEvVenue').value.trim(),
+      startDate: document.getElementById('editEvStart').value,
+      endDate: document.getElementById('editEvEnd').value,
+      totalCapacity: parseInt(document.getElementById('editEvCapacity').value) || 10
+    };
+    const res = await fetch(`${API}/events/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (res.ok) {
+      bootstrap.Modal.getInstance(document.getElementById('editEventModal')).hide();
+      showAlert(data.message, 'success');
+      loadManageEvents();
+      loadPublishedEvents();
+    } else {
+      showAlert(data.message || 'Update failed', 'danger');
+    }
+  }
+
+  async function publishEvent(id) {
+    const res = await fetch(`${API}/events/${id}/publish`, { method: 'PUT', headers: getHeaders() });
+    const data = await res.json();
+    showAlert(data.message);
+    loadManageEvents();
+    loadPublishedEvents();
+  }
+
+  async function deleteEvent(id) {
+    await fetch(`${API}/events/${id}`, { method: 'DELETE', headers: getHeaders() });
+    showAlert('Event removed', 'warning');
+    loadManageEvents();
+    loadPublishedEvents();
+  }
+
+  async function loadReports() {
+    const res = await fetch(`${API}/reports/dashboard`, { headers: getHeaders() });
+    const data = await res.json();
+    document.getElementById('kpiCards').innerHTML = `
+      <div class="col-md-3"><div class="stat-card"><h6>Total Events</h6><h3 class="fw-bold text-primary mb-0">${data.totalEvents}</h3></div></div>
+      <div class="col-md-3"><div class="stat-card"><h6>Published</h6><h3 class="fw-bold text-success mb-0">${data.publishedEvents}</h3></div></div>
+      <div class="col-md-3"><div class="stat-card"><h6>Confirmed Seats</h6><h3 class="fw-bold text-info mb-0">${data.totalConfirmedBookings}</h3></div></div>
+      <div class="col-md-3"><div class="stat-card"><h6>Waitlisted</h6><h3 class="fw-bold text-warning mb-0">${data.totalWaitlisted}</h3></div></div>`;
+
+    document.getElementById('reportEventsBody').innerHTML = data.eventStats.map(s => `
+      <tr>
+        <td class="fw-semibold">${s.title}</td>
+        <td>${s.category}</td>
+        <td>${s.totalCapacity}</td>
+        <td>${s.bookedSeats}</td>
+        <td><span class="badge bg-primary">${s.occupancyPercent}%</span></td>
+        <td><button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="viewParticipants(${s.id}, '${s.title}')">View Roster</button></td>
+      </tr>`).join('');
+  }
+
+  async function viewParticipants(eventId, title) {
+    const res = await fetch(`${API}/reports/event/${eventId}/participants`, { headers: getHeaders() });
+    currentRoster = await res.json();
+    currentRosterTitle = title;
+    document.getElementById('participantListCard').style.display = 'block';
+    document.getElementById('participantListTitle').innerText = `Participant Roster — ${title}`;
+    document.getElementById('participantListBody').innerHTML = currentRoster.length === 0
+      ? '<tr><td colspan="4" class="text-muted">No participants registered yet.</td></tr>'
+      : currentRoster.map(p => `<tr><td>${p.fullName}</td><td>${p.email}</td><td>${new Date(p.bookingDate).toLocaleString()}</td><td><span class="badge bg-success">${p.status}</span></td></tr>`).join('');
+  }
+
+  function exportParticipantsCSV() {
+    if (!currentRoster.length) {
+      showAlert('No participants to export!', 'warning');
+      return;
+    }
+    const rows = [['Full Name', 'Email', 'Booking Date', 'Status'], ...currentRoster.map(p => [p.fullName, p.email, new Date(p.bookingDate).toISOString(), p.status])];
+    const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(r => r.join(',')).join('\n');
+    const link = document.createElement('a');
+    link.setAttribute('href', encodeURI(csvContent));
+    link.setAttribute('download', `${currentRosterTitle.replace(/\s+/g, '_')}_Participants.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  async function loadAdminUsers() {
+    const res = await fetch(`${API}/admin/users`, { headers: getHeaders() });
+    const users = await res.json();
+    document.getElementById('adminUsersBody').innerHTML = users.map(u => `
+      <tr>
+        <td class="fw-semibold">${u.fullName}</td>
+        <td>${u.email}</td>
+        <td><span class="badge bg-primary">${u.role}</span></td>
+        <td>
+          <select class="form-select form-select-sm w-auto d-inline" onchange="changeUserRole('${u.id}', this.value)">
+            <option value="Participant" ${u.role === 'Participant' ? 'selected' : ''}>Participant</option>
+            <option value="EventOrganiser" ${u.role === 'EventOrganiser' ? 'selected' : ''}>EventOrganiser</option>
+            <option value="SuperAdmin" ${u.role === 'SuperAdmin' ? 'selected' : ''}>SuperAdmin</option>
+          </select>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function changeUserRole(userId, newRole) {
+    const res = await fetch(`${API}/admin/assign-role?userId=${userId}&newRole=${newRole}`, { method: 'PUT', headers: getHeaders() });
+    const data = await res.json();
+    showAlert(data.message);
+    loadAdminUsers();
+  }
+
+  initApp();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
